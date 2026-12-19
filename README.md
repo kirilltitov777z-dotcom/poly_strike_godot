@@ -24,7 +24,26 @@ chmod +x polystrike_godot
 ```
 
 Если старый файл уже был — удали его перед скачиванием: `rm -f polystrike_godot`.
-Запасной вариант (клон + скрипт, качает тот же raw-файл):
+Если интернет есть, но `raw.githubusercontent.com` не резолвится, пропиши DNS:
+`echo "nameserver 1.1.1.1" > /etc/resolv.conf`.
+
+### Быстрое скачивание (в 8-10 раз быстрее)
+
+Обычный `wget`/`curl` качает одним потоком ~50 КБ/с (около 13 минут).
+Скрипт `get_fast.sh` тянет тот же raw-файл 24 потоками по диапазонам байт,
+докачивает только битые куски при повторе и проверяет точный размер:
+
+```sh
+rm -f polystrike_godot
+wget --no-check-certificate -O get_fast.sh https://raw.githubusercontent.com/kirilltitov777z-dotcom/poly_strike_godot/main/get_fast.sh
+sh get_fast.sh
+./polystrike_godot
+```
+
+Скорость на канале ~400 КБ/с: весь бинарник за ~75-90 секунд вместо 13 минут.
+Можно поднять число потоков: `PARTS=32 sh get_fast.sh`. Если `wget` недоступен,
+подойдёт `curl -fL -o get_fast.sh` с той же ссылкой. Запасной вариант
+(клон + скрипт):
 
 ```sh
 git clone https://github.com/kirilltitov777z-dotcom/poly_strike_godot.git
