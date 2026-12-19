@@ -47,8 +47,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release delete latest -y --cleanup-tag >/dev/null 2>&1 || true
-          git tag -d latest >/dev/null 2>&1 || true
-          gh release create latest ./build/polystrike_godot \
-            --title "Poly Strike (Godot 3.5, i386)" \
-            --notes "Готовый 32-битный бинарник Godot 3.5 (GLES2, OpenGL 2.1) для TrixiePup32-Retro. Скачай polystrike_godot, дай +x и запускай. Никаких apt, компиляторов и .deb."
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest ./build/polystrike_godot --clobber
+          else
+            gh release create latest ./build/polystrike_godot \
+              --title "Poly Strike (Godot 3.5, i386)" \
+              --notes "Готовый 32-битный бинарник Godot 3.5 (GLES2, OpenGL 2.1) для TrixiePup32-Retro. Скачай polystrike_godot, дай +x и запускай. Никаких apt, компиляторов и .deb."
+          fi

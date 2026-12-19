@@ -10,7 +10,7 @@ OpenGL 2.1 / Radeon HD 6320 / AMD E-450). Никакого C, SDL, apt и ком
 Скачай один файл и запусти:
 
 ```sh
-curl -fL -O https://github.com/kirilltitov777z-dotcom/poly_strike_godot/releases/latest/download/polystrike_godot
+curl -fL -O https://github.com/kirilltitov777z-dotcom/poly_strike_godot/releases/download/latest/polystrike_godot
 chmod +x polystrike_godot
 ./polystrike_godot
 ```
