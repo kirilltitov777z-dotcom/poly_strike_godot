@@ -12,6 +12,7 @@ Sfx="*res://scripts/Sfx.gd"
 [display]
 window/size/width=800
 window/size/height=600
+window/size/resizable=false
 window/fullscreen=false
 window/vsync/use_vsync=false
 window/cursor/hide_on_capture=true
@@ -20,6 +21,5 @@ window/cursor/hide_on_capture=true
 common/physics_ticks_per_second=60
 
 [rendering]
-use_gles2=true
-quality/directional_shadow/soft_shadow_filter_quality=0
-quality/filters/use_linear_filtering=false
+quality/driver/driver_name="GLES2"
+environment/default_clear_color=Color( 0.55, 0.68, 0.8, 1 )
