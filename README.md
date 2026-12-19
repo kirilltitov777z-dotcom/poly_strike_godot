@@ -18,7 +18,7 @@ chmod +x polystrike_godot
 Или через wget:
 
 ```sh
-wget --no-check-certificate -O polystrike_godot https://raw.githubusercontent.com/kirilltitov777z-dotcom/poly_strike_godot/main/polystrike_godot
+wget -O polystrike_godot https://raw.githubusercontent.com/kirilltitov777z-dotcom/poly_strike_godot/main/polystrike_godot
 chmod +x polystrike_godot
 ./polystrike_godot
 ```
@@ -35,14 +35,16 @@ chmod +x polystrike_godot
 
 ```sh
 rm -f polystrike_godot
-wget --no-check-certificate -O get_fast.sh https://raw.githubusercontent.com/kirilltitov777z-dotcom/poly_strike_godot/main/get_fast.sh
+curl -fL -o get_fast.sh https://raw.githubusercontent.com/kirilltitov777z-dotcom/poly_strike_godot/main/get_fast.sh
+# если curl нет: wget -O get_fast.sh https://raw.githubusercontent.com/kirilltitov777z-dotcom/poly_strike_godot/main/get_fast.sh
 sh get_fast.sh
 ./polystrike_godot
 ```
 
 Скорость на канале ~400 КБ/с: весь бинарник за ~75-90 секунд вместо 13 минут.
-Можно поднять число потоков: `PARTS=32 sh get_fast.sh`. Если `wget` недоступен,
-подойдёт `curl -fL -o get_fast.sh` с той же ссылкой. Запасной вариант
+Можно поднять число потоков: `PARTS=32 sh get_fast.sh`. Если `curl` нет, а `wget`
+BusyBox (не умеет Range) — скрипт сам скачает одним потоком и проверит размер.
+Запасной вариант
 (клон + скрипт):
 
 ```sh

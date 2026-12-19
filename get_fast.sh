@@ -17,6 +17,24 @@ else
   exit 1
 fi
 
+# GNU wget has --no-check-certificate, BusyBox wget does not.
+WGET_TLS=""
+if [ "$DL" = wget ] && wget --help 2>&1 | grep -q -- '--no-check-certificate'; then
+  WGET_TLS="--no-check-certificate"
+fi
+
+# BusyBox wget rejects HTTP 206 Partial Content, so probe Range support
+# with a 64-byte request. If it fails, fall back to a single stream.
+if [ "$DL" = wget ]; then
+  probe=".ps_probe_$$"
+  rm -f "$probe"
+  wget -q $WGET_TLS -T 20 --header="Range: bytes=0-63" --header="Accept-Encoding: identity" -O "$probe" "$URL" >/dev/null 2>&1
+  psz=0
+  [ -f "$probe" ] && psz=$(wc -c < "$probe" | tr -d ' ')
+  rm -f "$probe"
+  [ "$psz" -eq 64 ] || DL=wget1
+fi
+
 N=$(( (TOTAL + CHUNK - 1) / CHUNK ))
 mkdir -p "$DIR" || exit 1
 
@@ -56,9 +74,8 @@ fetch() {
       curl -fsSL --connect-timeout 15 --max-time 90 \
         -r "$s-$e" -H "Accept-Encoding: identity" -o "$f" "$URL" >/dev/null 2>&1
     else
-      wget -q --no-check-certificate --tries=1 --timeout=30 \
-        --header="Range: bytes=$s-$e" --header="Accept-Encoding: identity" \
-        -O "$f" "$URL" >/dev/null 2>&1
+      wget -q $WGET_TLS -T 30 --header="Range: bytes=$s-$e" \
+        --header="Accept-Encoding: identity" -O "$f" "$URL" >/dev/null 2>&1
     fi
     sz=$(fsize "$f")
     [ "$sz" -eq "$want" ] && return 0
@@ -68,6 +85,29 @@ fetch() {
   echo "chunk $i failed" >&2
   return 1
 }
+
+if [ "$DL" = wget1 ]; then
+  echo "curl not found and wget cannot do byte ranges; single-stream download (~8-13 min)"
+  n=1
+  while [ "$n" -le 5 ]; do
+    rm -f "$OUT.tmp"
+    wget -q $WGET_TLS -O "$OUT.tmp" "$URL" >/dev/null 2>&1
+    sz=$(fsize "$OUT.tmp")
+    if [ "$sz" -eq "$TOTAL" ]; then
+      mv -f "$OUT.tmp" "$OUT"
+      chmod +x "$OUT"
+      rm -rf "$DIR"
+      echo "OK: $OUT ($sz bytes) is ready. Run: ./$OUT"
+      exit 0
+    fi
+    echo "  retry $n/5..." >&2
+    n=$(( n + 1 ))
+    sleep 2
+  done
+  echo "download failed (got $sz bytes, want $TOTAL)" >&2
+  rm -f "$OUT.tmp"
+  exit 1
+fi
 
 echo "poly_strike: $N chunks x ${CHUNK}B, $PARTS parallel workers ($DL)"
 i=0
