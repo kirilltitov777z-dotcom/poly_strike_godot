@@ -1,0 +1,25 @@
+; Engine configuration file.
+
+[application]
+config/name="Poly Strike"
+run/main_scene="res://Main.tscn"
+config/features=PackedStringArray("3.5", "GLES2")
+config/icon="res://icon.svg"
+
+[autoload]
+Sfx="*res://scripts/Sfx.gd"
+
+[display]
+window/size/width=1024
+window/size/height=768
+window/fullscreen=false
+window/vsync/use_vsync=false
+window/cursor/hide_on_capture=true
+
+[physics]
+common/physics_ticks_per_second=60
+
+[rendering]
+use_gles2=true
+quality/directional_shadow/soft_shadow_filter_quality=0
+quality/filters/use_linear_filtering=false
