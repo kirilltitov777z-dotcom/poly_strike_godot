@@ -39,7 +39,28 @@ jobs:
           ./godot --headless --path . --export "Linux32" build/polystrike_godot
           file build/polystrike_godot
           file build/polystrike_godot | grep -q 'ELF 32-bit'
-          strip build/polystrike_godot || true
+          # Never strip here: the Godot 3.5 X11 template embeds the PCK in the
+          # ELF section "pck" (header patched by fixup_embedded_pck); GNU strip
+          # removes that section header and Godot then reports
+          # "Corrupted header in binary project.binary".
+          python3 - <<'EOF'
+          import struct
+          b = open("build/polystrike_godot", "rb").read()
+          shoff = struct.unpack_from("<I", b, 0x20)[0]
+          shentsize, shnum, shstrndx = struct.unpack_from("<HHH", b, 0x2e)
+          str_hdr = shoff + shstrndx * shentsize
+          str_off = struct.unpack_from("<I", b, str_hdr + 0x10)[0]
+          found = False
+          for i in range(shnum):
+              h = shoff + i * shentsize
+              name_off, _, _, addr, off, size = struct.unpack_from("<IIIIII", b, h)
+              end = b.index(b"\0", str_off + name_off)
+              name = b[str_off + name_off:end].decode("ascii", "replace")
+              if name == "pck" and size > 0:
+                  found = True
+                  print("embedded PCK section ok:", size, "bytes at", off)
+          assert found, "pck section missing or empty — do not strip the exported binary"
+          EOF
           ls -lh build/polystrike_godot
 
       - name: Publish to latest release
