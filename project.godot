@@ -10,8 +10,8 @@ config/icon="res://icon.svg"
 Sfx="*res://scripts/Sfx.gd"
 
 [display]
-window/size/width=1024
-window/size/height=768
+window/size/width=800
+window/size/height=600
 window/fullscreen=false
 window/vsync/use_vsync=false
 window/cursor/hide_on_capture=true

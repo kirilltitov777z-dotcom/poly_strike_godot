@@ -58,6 +58,7 @@ var hit_head = false
 
 func _ready():
 	randomize()
+	Engine.target_fps = 60
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	build_world()
 	build_player()
@@ -80,6 +81,7 @@ func build_world():
 
 	var sun = DirectionalLight.new()
 	sun.light_energy = 0.85
+	sun.cast_shadow = false
 	sun.rotation_degrees = Vector3(-55, 140, 0)
 	add_child(sun)
 
@@ -107,10 +109,8 @@ func build_world():
 
 	# destructible crates
 	var crate_positions = [
-		Vector3(-6, 0.75, 4), Vector3(-3, 0.75, 4), Vector3(6, 0.75, 4),
-		Vector3(9, 0.75, 4), Vector3(0, 0.75, -8), Vector3(3, 0.75, -8),
-		Vector3(-18, 0.75, 26), Vector3(-15, 0.75, 26), Vector3(15, 0.75, 26),
-		Vector3(18, 0.75, 26), Vector3(0, 0.75, 14), Vector3(0, 2.25, 14)
+		Vector3(-6, 0.75, 4), Vector3(6, 0.75, 4), Vector3(0, 0.75, -8),
+		Vector3(-18, 0.75, 26), Vector3(18, 0.75, 26), Vector3(0, 0.75, 14)
 	]
 	for p in crate_positions:
 		var b = box(p, Vector3(2.6, 1.5, 2.6), Color(0.52, 0.36, 0.20), true)
@@ -143,6 +143,8 @@ func box(pos, size, color, solid):
 	mi.mesh = cm
 	var mat = SpatialMaterial.new()
 	mat.albedo_color = color
+	mat.metallic = 0.0
+	mat.roughness = 1.0
 	mi.material_override = mat
 	if solid:
 		var body = StaticBody.new()
@@ -172,7 +174,7 @@ func build_player():
 	cam.translation = Vector3(0, 1.6, 0)
 	cam.fov = 90
 	cam.near = 0.05
-	cam.far = 250
+	cam.far = 120
 	player.add_child(cam)
 	camera = cam
 	player.translation = Vector3(0, 0, 0)
@@ -197,7 +199,8 @@ func build_viewmodel():
 		mi.translation = p[0]
 		var mat = SpatialMaterial.new()
 		mat.albedo_color = Color(0.24, 0.25, 0.27)
-		mat.metallic = 0.4
+		mat.metallic = 0.0
+		mat.roughness = 1.0
 		mi.material_override = mat
 		viewmodel.add_child(mi)
 
@@ -224,7 +227,7 @@ func start_round():
 	for b in bots:
 		b.node.queue_free()
 	bots = []
-	for i in range(5):
+	for i in range(4):
 		spawn_bot(i)
 	equip(cur_weapon)
 
@@ -245,6 +248,8 @@ func spawn_bot(i):
 	mi.translation = Vector3(0, 0.9, 0)
 	var mat = SpatialMaterial.new()
 	mat.albedo_color = Color(0.78, 0.18, 0.18)
+	mat.metallic = 0.0
+	mat.roughness = 1.0
 	mi.material_override = mat
 	b.add_child(mi)
 	var ang = TAU * float(i) / 5.0

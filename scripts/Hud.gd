@@ -10,8 +10,8 @@ var l_style
 var l_msg
 var l_score
 var l_bomb
-var W = 1024
-var H = 768
+var W = 800
+var H = 600
 
 func setup(game):
 	g = game
